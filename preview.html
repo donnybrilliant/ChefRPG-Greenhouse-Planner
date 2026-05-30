@@ -1,0 +1,2584 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="https://chefrpg.wiki.gg/images/Site-favicon.ico" type="image/x-icon" />
+  <link rel="shortcut icon" href="https://chefrpg.wiki.gg/images/Site-favicon.ico" type="image/x-icon" />
+  <link rel="apple-touch-icon" href="https://chefrpg.wiki.gg/images/Site-favicon.ico" />
+  <title>Chef RPG Greenhouse Planner — Layout Tool for Crops, Trees &amp; Sprinklers</title>
+  <meta name="description"
+    content="Free interactive Chef RPG greenhouse planner. Design valid layouts with crops, trees, vines, bushes, and sprinklers. Drag-and-drop editing, Smart Layout auto-arrange, coverage overlay, warnings, and import/export." />
+  <meta name="keywords"
+    content="Chef RPG, Chef RPG greenhouse, greenhouse planner, greenhouse layout, crop planner, sprinkler coverage, Smart Layout, cooking RPG, pixel art restaurant game, Chef RPG guide, Chef RPG wiki" />
+  <meta name="author" content="Chef RPG Greenhouse Planner" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#11151b" />
+  <meta name="application-name" content="Chef RPG Greenhouse Planner" />
+  <meta name="apple-mobile-web-app-title" content="Greenhouse Planner" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Chef RPG Greenhouse Planner" />
+  <meta property="og:title" content="Chef RPG Greenhouse Planner — Layout Tool for Crops, Trees &amp; Sprinklers" />
+  <meta property="og:description"
+    content="Design valid Chef RPG greenhouse layouts with draggable crops, trees, vines, bushes, and sprinklers. Smart Layout rebuilds your mix without overlaps." />
+  <meta property="og:image" content="https://chefrpg.wiki.gg/images/Site-favicon.ico" />
+  <meta property="og:image:alt" content="Chef RPG bowl icon" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Chef RPG Greenhouse Planner — Layout Tool for Crops, Trees &amp; Sprinklers" />
+  <meta name="twitter:description"
+    content="Free greenhouse layout planner for Chef RPG. Drag crops and sprinklers, auto-arrange with Smart Layout, and export your design." />
+  <meta name="twitter:image" content="https://chefrpg.wiki.gg/images/Site-favicon.ico" />
+  <meta name="twitter:image:alt" content="Chef RPG bowl icon" />
+  <link rel="canonical" href="">
+  <meta property="og:url" content="">
+  <script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Chef RPG Greenhouse Planner","description":"Interactive greenhouse layout planner for Chef RPG with drag-and-drop crops, trees, vines, bushes, sprinklers, Smart Layout auto-arrange, and import/export.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"keywords":"Chef RPG, greenhouse planner, crop layout, sprinkler coverage, cooking RPG","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11151b;
+      --panel: #1a2028;
+      --panel-2: #202833;
+      --panel-3: #27313d;
+      --text: #f4f7fb;
+      --muted: #a9b4c1;
+      --soft: #728092;
+      --line: #364150;
+      --line-strong: #516072;
+      --accent: #37d7a4;
+      --accent-2: #33b5e5;
+      --danger: #ff6b6b;
+      --warn: #ffd166;
+      --ok: #54d68a;
+      --blocked: #686f78;
+      --crop: #4ad66d;
+      --bush: #b995ff;
+      --tree: #f9b44b;
+      --sprinkler-small: #33b5e5;
+      --sprinkler-large: #1689d6;
+      --coverage: rgba(50, 181, 229, 0.16);
+      --coverage-line: rgba(50, 181, 229, 0.42);
+      --cell: 42px;
+      --gap: 3px;
+      --radius: 8px;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(180deg, rgba(55, 215, 164, 0.06), transparent 280px),
+        var(--bg);
+      color: var(--text);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-3);
+      color: var(--text);
+      min-height: 34px;
+      padding: 7px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--line-strong);
+      background: #303b49;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: #14856b;
+      border-color: #27c99d;
+    }
+
+    button.warn {
+      background: #644d17;
+      border-color: #b68a2a;
+    }
+
+    button.danger {
+      background: #65313a;
+      border-color: #b94b5c;
+    }
+
+    button[disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #121820;
+      color: var(--text);
+      padding: 8px 10px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 94px;
+      line-height: 1.35;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .app {
+      width: min(1560px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 20px 0 28px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(24px, 3vw, 36px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .h1-icon {
+      width: 1.15em;
+      height: 1.15em;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 7px;
+      max-width: 780px;
+      line-height: 1.45;
+    }
+
+    .top-actions,
+    .row-actions,
+    .view-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .view-toggles button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 285px minmax(620px, 1fr) 330px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      min-width: 0;
+      background: rgba(26, 32, 40, 0.94);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-header h2,
+    .section-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #dbe7f3;
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    .palette-search {
+      margin-bottom: 12px;
+    }
+
+    .palette-group+.palette-group {
+      margin-top: 16px;
+    }
+
+    .palette-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .palette-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 7px;
+    }
+
+    .palette-item {
+      display: grid;
+      place-items: center;
+      min-height: 48px;
+      aspect-ratio: 1;
+      text-align: center;
+      background: #151c25;
+      padding: 6px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .palette-item.active {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(55, 215, 164, 0.5);
+    }
+
+    .palette-emoji {
+      display: block;
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .item-name,
+    .footprint {
+      display: none;
+    }
+
+    .board-panel {
+      overflow: hidden;
+    }
+
+    .workspace>* {
+      min-width: 0;
+    }
+
+    .board-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 9px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status-pill.ok {
+      border-color: rgba(84, 214, 138, 0.55);
+      color: #aff2c8;
+      background: rgba(84, 214, 138, 0.12);
+    }
+
+    .status-pill.warn {
+      border-color: rgba(255, 209, 102, 0.55);
+      color: #ffe3a1;
+      background: rgba(255, 209, 102, 0.12);
+    }
+
+    .status-pill.bad {
+      border-color: rgba(255, 107, 107, 0.55);
+      color: #ffb9b9;
+      background: rgba(255, 107, 107, 0.12);
+    }
+
+    .selection-summary {
+      margin-right: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      color: #dbe7f3;
+      background: #151c25;
+      font-weight: 800;
+      max-width: 260px;
+    }
+
+    .selection-summary span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .board-scroll {
+      overflow: auto;
+      padding: 16px;
+    }
+
+    .board-frame {
+      width: max-content;
+      min-width: 100%;
+    }
+
+    .column-labels {
+      display: grid;
+      grid-template-columns: 34px repeat(18, var(--cell));
+      gap: var(--gap);
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .column-labels span,
+    .row-label {
+      height: 22px;
+      color: var(--soft);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .board-row {
+      display: grid;
+      grid-template-columns: 34px auto;
+      gap: 5px;
+    }
+
+    .board-wrap {
+      position: relative;
+      width: calc((18 * var(--cell)) + (17 * var(--gap)));
+      height: calc((11 * var(--cell)) + (10 * var(--gap)));
+    }
+
+    .board {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(18, var(--cell));
+      grid-template-rows: repeat(11, var(--cell));
+      gap: var(--gap);
+      touch-action: none;
+    }
+
+    .cell,
+    .coverage-cell,
+    .entity,
+    .drop-preview {
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .cell {
+      border-radius: 6px;
+      background: #121922;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .cell.blocked {
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.09) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.09) 75%, transparent 75%, transparent);
+      background-size: 14px 14px;
+      background-color: var(--blocked);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .coverage-cell {
+      pointer-events: none;
+      z-index: 2;
+      background: var(--coverage);
+      border: 1px solid var(--coverage-line);
+      border-radius: 5px;
+    }
+
+    .entity {
+      position: relative;
+      z-index: 5;
+      border: 2px solid rgba(255, 255, 255, 0.68);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 4px;
+      color: #081018;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .entity:active {
+      cursor: grabbing;
+    }
+
+    .entity.selected {
+      outline: 3px solid #fff7a8;
+      outline-offset: 2px;
+    }
+
+    .entity.invalid {
+      border-color: var(--danger);
+      box-shadow: inset 0 0 0 3px rgba(255, 107, 107, 0.32), 0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .entity.unwatered {
+      border-style: solid;
+      border-color: #ff2d55;
+      box-shadow:
+        0 0 0 2px #f7fbff,
+        0 0 0 5px rgba(255, 45, 85, 0.95),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.72),
+        0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .entity.locked::after {
+      content: "LOCK";
+      position: absolute;
+      right: 4px;
+      bottom: 3px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(8, 16, 24, 0.72);
+      color: #fff7a8;
+      font-size: 9px;
+      font-weight: 900;
+    }
+
+    .entity-label {
+      display: grid;
+      justify-items: center;
+      line-height: 1.1;
+      width: 100%;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .entity-title {
+      font-weight: 950;
+      font-size: 22px;
+      max-width: 100%;
+    }
+
+    .entity.name-mode .entity-title {
+      display: block;
+      line-height: 1.02;
+      text-wrap: balance;
+    }
+
+    .hide-grid-labels #columnLabels,
+    .hide-grid-labels #rowLabels {
+      visibility: hidden;
+    }
+
+    .drop-preview {
+      z-index: 8;
+      pointer-events: none;
+      border: 2px dashed #fff7a8;
+      border-radius: 7px;
+      background: rgba(255, 247, 168, 0.18);
+    }
+
+    .drop-preview.invalid {
+      border-color: var(--danger);
+      background: rgba(255, 107, 107, 0.18);
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 80;
+      pointer-events: none;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(20, 27, 36, 0.94);
+      box-shadow: var(--shadow);
+      font-size: 26px;
+      transform: translate(-50%, -50%);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      min-height: 72px;
+      background: #141b24;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 23px;
+      line-height: 1.05;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .section {
+      margin-top: 16px;
+    }
+
+    .section:first-child {
+      margin-top: 0;
+    }
+
+    .section[hidden] {
+      display: none;
+    }
+
+    .section-title {
+      margin-bottom: 8px;
+    }
+
+    .issue-list,
+    .harvest-list,
+    .unplaced-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .issue,
+    .harvest-row,
+    .unplaced-item,
+    .detail-row {
+      border: 1px solid var(--line);
+      background: #141b24;
+      border-radius: 8px;
+      padding: 9px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .issue.bad {
+      border-color: rgba(255, 107, 107, 0.45);
+      color: #ffd0d0;
+    }
+
+    .issue.warn {
+      border-color: rgba(255, 209, 102, 0.45);
+      color: #ffe8b1;
+    }
+
+    .empty-note {
+      color: var(--soft);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .details-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 8px;
+    }
+
+    .detail-row b {
+      color: #dbe7f3;
+    }
+
+    .yield-row {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .layout-tools {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .io-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    pre.text-grid {
+      margin: 0;
+      min-height: 160px;
+      max-height: 270px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0f141b;
+      padding: 10px;
+      color: #d8fbe9;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.42;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 40;
+      max-width: min(680px, calc(100vw - 28px));
+      background: #101820;
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(4, 8, 13, 0.72);
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      width: min(420px, 100%);
+      background: #17202a;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .modal h3 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .modal p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 1260px) {
+      .workspace {
+        grid-template-columns: 260px minmax(560px, 1fr);
+      }
+
+      .inspector {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 900px) {
+      :root {
+        --cell: 34px;
+        --gap: 2px;
+      }
+
+      .app {
+        width: calc(100vw - 16px);
+        padding-top: 12px;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .top-actions,
+      .row-actions,
+      .view-toggles {
+        justify-content: flex-start;
+      }
+
+      .selection-summary {
+        width: 100%;
+        max-width: none;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .board-scroll {
+        padding: 10px;
+      }
+
+      .palette-list {
+        grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      }
+
+      .palette-item {
+        min-height: 46px;
+      }
+
+      .stat-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .palette-list {
+        grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      }
+
+      .detail-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1><img src="https://chefrpg.wiki.gg/images/Site-favicon.ico" alt="" class="h1-icon" width="36" height="36"
+            decoding="async" /> Chef RPG Greenhouse Planner</h1>
+        <p class="subtitle">Design valid greenhouse layouts with draggable crops, trees, vines, bushes, and sprinklers.
+          Smart Layout keeps your current mix and rebuilds it without overlaps.</p>
+      </div>
+      <div class="top-actions">
+        <button id="smartBtn" class="primary" title="Auto-arrange the current plants and sprinklers">Smart
+          Layout</button>
+        <button id="undoBtn" title="Undo">Undo</button>
+        <button id="redoBtn" title="Redo">Redo</button>
+        <button id="duplicateBtn" title="Duplicate selected item">Duplicate</button>
+        <button id="deleteBtn" class="danger" title="Delete selected item">Delete</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel palette-panel">
+        <div class="panel-header">
+          <h2>Palette</h2>
+          <span class="status-pill" id="activeToolLabel">🍅</span>
+        </div>
+        <div class="panel-body">
+          <input id="paletteSearch" class="palette-search" type="search" placeholder="Filter plants" />
+          <div class="layout-tools">
+            <div class="preset-row">
+              <select id="presetSelect" aria-label="Preset layout"></select>
+              <button id="saveLayoutBtn">Save</button>
+            </div>
+          </div>
+          <div id="palette"></div>
+        </div>
+      </aside>
+
+      <section class="panel board-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Greenhouse Board</h2>
+          </div>
+          <div class="board-toolbar">
+            <span id="validityPill" class="status-pill">Ready</span>
+            <button id="clearBtn" class="warn">Clear</button>
+            <button id="lockBtn">Lock</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="view-toggles">
+            <span id="selectionSummary" class="selection-summary"><span>Selected: 🍅 Tomato</span></span>
+            <button id="coverageToggle" title="Toggle sprinkler coverage" aria-label="Toggle sprinkler coverage">💧 Coverage</button>
+            <button id="labelsToggle" title="Toggle grid labels" aria-label="Toggle grid labels">🔢 Labels</button>
+            <button id="emojiToggle" title="Toggle grid items between emoji and name labels"
+              aria-label="Toggle grid items between emoji and name labels">😀 Emoji</button>
+            <button id="warningsToggle" title="Toggle warnings" aria-label="Toggle warnings">⚠️ Warnings</button>
+          </div>
+        </div>
+        <div class="board-scroll">
+          <div id="boardFrame" class="board-frame">
+            <div id="columnLabels" class="column-labels"></div>
+            <div class="board-row">
+              <div id="rowLabels"></div>
+              <div class="board-wrap">
+                <div id="board" class="board" aria-label="Greenhouse layout board"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel inspector">
+        <div class="panel-header">
+          <h2>Inspector</h2>
+          <span id="entityCount" class="status-pill">0 items</span>
+        </div>
+        <div class="panel-body">
+          <section id="issuesSection" class="section" hidden>
+            <h3 class="section-title">Issues</h3>
+            <div id="issues" class="issue-list"></div>
+          </section>
+
+          <section id="unplacedSection" class="section" hidden>
+            <h3 class="section-title">Unplaced</h3>
+            <div id="unplaced" class="unplaced-list"></div>
+          </section>
+
+          <section class="section">
+            <h3 class="section-title">Stats</h3>
+            <div id="stats" class="stat-grid"></div>
+          </section>
+
+          <section class="section">
+            <h3 class="section-title">Selected</h3>
+            <div id="details" class="details-grid"></div>
+          </section>
+
+          <section class="section">
+            <h3 class="section-title">Harvest Timing</h3>
+            <div id="harvestSummary" class="harvest-list"></div>
+          </section>
+
+          <section class="section">
+            <h3 class="section-title">Layout JSON</h3>
+            <textarea id="jsonBox" spellcheck="false" placeholder="Paste layout JSON here" hidden></textarea>
+            <input id="importFileInput" type="file" accept="application/json,.json" hidden />
+            <div class="io-actions">
+              <button id="exportBtn">⬇️ Download</button>
+              <button id="importBtn">📂 Import</button>
+              <button id="copyJsonBtn">📋 Copy JSON</button>
+              <button id="applyJsonBtn">✅ Apply JSON</button>
+            </div>
+          </section>
+
+          <section class="section">
+            <h3 class="section-title">Text Grid</h3>
+            <pre id="textGrid" class="text-grid"></pre>
+            <div class="io-actions">
+              <button id="copyGridBtn">🧾 Copy Grid</button>
+            </div>
+          </section>
+
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="saveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle" hidden>
+    <div class="modal">
+      <h3 id="saveModalTitle">Save layout</h3>
+      <p>Name this layout so it appears in the layout dropdown.</p>
+      <input id="saveNameInput" type="text" maxlength="48" placeholder="Layout name" aria-label="Layout name" />
+      <div class="modal-actions">
+        <button id="cancelSaveBtn">Cancel</button>
+        <button id="confirmSaveBtn" class="primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="greenhouse-core" type="text/plain">
+const GreenhouseCore = (() => {
+  const COLS = 18;
+  const ROWS = 11;
+  const LETTERS = "ABCDEFGHIJKLMNOPQR".split("");
+  const blockedKeySet = new Set();
+  for (let x = 7; x <= 12; x += 1) {
+    for (let y = 10; y <= 11; y += 1) blockedKeySet.add(key(x, y));
+  }
+
+  const sprinklers = [
+    { id: "small", name: "Small Sprinkler", size: 3, radius: 1, color: "#33b5e5", short: "3x3", emoji: "💧" },
+    { id: "large", name: "Large Sprinkler", size: 5, radius: 2, color: "#1689d6", short: "5x5", emoji: "💦" },
+  ];
+
+  const plants = [
+    plant("barley", "Barley", "crop", 1, 1, "#c9b84f", "🌱"),
+    plant("bell-pepper", "Bell Pepper", "crop", 1, 1, "#58b957", "🫑"),
+    plant("cotton", "Cotton", "crop", 1, 1, "#f2f0e4", "☁️"),
+    plant("daikon-radish", "Daikon Radish", "crop", 1, 1, "#d8eef0", "🥕"),
+    plant("eggplant", "Eggplant", "crop", 1, 1, "#8f5bd7", "🍆"),
+    plant("ginger", "Ginger", "crop", 1, 1, "#d4913a", "🫚"),
+    plant("onion", "Onion", "crop", 1, 1, "#d9b071", "🧅"),
+    plant("pineapple", "Pineapple", "crop", 1, 1, "#e8c72e", "🍍"),
+    plant("potato", "Potato", "crop", 1, 1, "#9c7958", "🥔"),
+    plant("pumpkin", "Pumpkin", "crop", 1, 1, "#f28c28", "🎃"),
+    plant("squash", "Squash", "crop", 1, 1, "#b7cf4a", "🥒"),
+    plant("tomato", "Tomato", "crop", 1, 1, "#c93847", "🍅"),
+    plant("vanilla", "Vanilla", "crop", 1, 1, "#f4df9a", "🫘"),
+    plant("watermelon", "Watermelon", "crop", 1, 1, "#d92657", "🍉"),
+    plant("wheat", "Wheat", "crop", 1, 1, "#e7b957", "🌾"),
+    plant("cinnamon", "Cinnamon", "tree", 3, 2, "#a8643f", "🪵"),
+    plant("coffea", "Coffea", "bush", 2, 2, "#c79a6b", "☕"),
+    plant("grapevine", "Grapevine", "bush", 2, 2, "#401060", "🍇"),
+    plant("enhanced-pumpkin", "Enhanced Pumpkin", "bush", 2, 2, "#7d4cc2", "🎃"),
+    plant("cocoa", "Cocoa", "tree", 3, 2, "#35c49d", "🍫"),
+    plant("coconut", "Coconut", "tree", 3, 2, "#d8e8b1", "🥥"),
+    plant("lemon", "Lemon", "tree", 3, 2, "#f2d21b", "🍋"),
+    plant("orange", "Orange", "tree", 3, 2, "#f47b20", "🍊"),
+  ];
+
+  function plant(id, name, kind, w, h, color, emoji) {
+    const timing = kind === "crop"
+      ? { firstHarvestDays: 6, regrow: "Single harvest", group: "6-day 1x1 crops" }
+      : kind === "bush"
+        ? { firstHarvestDays: 8, regrow: "Regrows / verify yield", group: "8-day 2x2 plants" }
+        : { firstHarvestDays: 11, regrow: "Regrows / verify yield", group: "11-day 3x2 trees" };
+    return {
+      id,
+      name,
+      kind,
+      size: [w, h],
+      color,
+      emoji,
+      short: shortName(name),
+      source: kind === "crop" ? "Bits & Pieces seed catalog" : "Farm seed catalog / wiki",
+      seedPrice: "Manual",
+      yield: null,
+      yieldReliable: false,
+      ...timing,
+    };
+  }
+
+  function shortName(name) {
+    const parts = name.trim().split(/\s+/);
+    return (parts.length === 1 ? name.slice(0, 3) : parts.map((part) => part[0]).join("").slice(0, 3)).toUpperCase();
+  }
+
+  function key(x, y) {
+    return `${x},${y}`;
+  }
+
+  function fromKey(value) {
+    const [x, y] = value.split(",").map(Number);
+    return { x, y };
+  }
+
+  function inBounds(x, y) {
+    return x >= 1 && x <= COLS && y >= 1 && y <= ROWS;
+  }
+
+  function blockedCells() {
+    return Array.from(blockedKeySet, fromKey);
+  }
+
+  function plantById(id) {
+    return plants.find((item) => item.id === id);
+  }
+
+  function sprinklerById(id) {
+    return sprinklers.find((item) => item.id === id);
+  }
+
+  function sizeFor(entity) {
+    if (entity.type === "plant") {
+      const item = plantById(entity.plantId);
+      return item ? item.size : [1, 1];
+    }
+    return [1, 1];
+  }
+
+  function entityName(entity) {
+    if (entity.type === "plant") return plantById(entity.plantId)?.name || entity.plantId || "Plant";
+    return sprinklerById(entity.sprinklerId)?.name || entity.sprinklerId || "Sprinkler";
+  }
+
+  function footprint(entity) {
+    const [w, h] = sizeFor(entity);
+    const cells = [];
+    for (let dx = 0; dx < w; dx += 1) {
+      for (let dy = 0; dy < h; dy += 1) cells.push({ x: entity.x + dx, y: entity.y + dy });
+    }
+    return cells;
+  }
+
+  function sprinklerCoverage(entity) {
+    const sprinkler = sprinklerById(entity.sprinklerId);
+    if (!sprinkler) return [];
+    const cells = [];
+    for (let x = entity.x - sprinkler.radius; x <= entity.x + sprinkler.radius; x += 1) {
+      for (let y = entity.y - sprinkler.radius; y <= entity.y + sprinkler.radius; y += 1) {
+        if (inBounds(x, y) && !blockedKeySet.has(key(x, y))) cells.push({ x, y });
+      }
+    }
+    return cells;
+  }
+
+  function coverageSet(layout) {
+    const result = new Set();
+    for (const entity of layout.entities || []) {
+      if (entity.type !== "sprinkler") continue;
+      for (const cell of sprinklerCoverage(entity)) result.add(key(cell.x, cell.y));
+    }
+    return result;
+  }
+
+  function validateLayout(layout) {
+    const occupancy = new Map();
+    const outOfBoundsViolations = [];
+    const blockedViolations = [];
+    const overlapViolations = [];
+    const entities = layout.entities || [];
+    const water = coverageSet(layout);
+
+    for (const entity of entities) {
+      for (const cell of footprint(entity)) {
+        const cellKey = key(cell.x, cell.y);
+        if (!inBounds(cell.x, cell.y)) outOfBoundsViolations.push({ entityId: entity.id, x: cell.x, y: cell.y });
+        if (blockedKeySet.has(cellKey)) blockedViolations.push({ entityId: entity.id, x: cell.x, y: cell.y });
+        if (!occupancy.has(cellKey)) occupancy.set(cellKey, []);
+        occupancy.get(cellKey).push(entity.id);
+      }
+    }
+
+    for (const [cellKey, owners] of occupancy.entries()) {
+      if (owners.length > 1) overlapViolations.push({ cell: cellKey, entityIds: owners });
+    }
+
+    const unwateredPlants = [];
+    const wateredPlants = [];
+    for (const entity of entities) {
+      if (entity.type !== "plant") continue;
+      const watered = footprint(entity).some((cell) => water.has(key(cell.x, cell.y)));
+      if (watered) wateredPlants.push(entity.id);
+      else unwateredPlants.push(entity.id);
+    }
+
+    const occupiedUsable = new Set();
+    let plantTiles = 0;
+    for (const entity of entities) {
+      for (const cell of footprint(entity)) {
+        const cellKey = key(cell.x, cell.y);
+        if (inBounds(cell.x, cell.y) && !blockedKeySet.has(cellKey)) occupiedUsable.add(cellKey);
+        if (entity.type === "plant" && inBounds(cell.x, cell.y) && !blockedKeySet.has(cellKey)) plantTiles += 1;
+      }
+    }
+
+    const usableCells = COLS * ROWS - blockedKeySet.size;
+    const invalidCount = overlapViolations.length + blockedViolations.length + outOfBoundsViolations.length;
+    return {
+      occupancy,
+      coverage: water,
+      overlapViolations,
+      blockedViolations,
+      outOfBoundsViolations,
+      unwateredPlants,
+      wateredPlants,
+      stats: {
+        usableCells,
+        plantTiles,
+        occupiedTiles: occupiedUsable.size,
+        emptyUsableTiles: Math.max(0, usableCells - occupiedUsable.size),
+        coverageTiles: water.size,
+        coveragePct: Math.round((water.size / usableCells) * 100),
+        plantCount: entities.filter((entity) => entity.type === "plant").length,
+        sprinklerCount: entities.filter((entity) => entity.type === "sprinkler").length,
+        wateredPlantCount: wateredPlants.length,
+        unwateredPlantCount: unwateredPlants.length,
+        invalidCount,
+      },
+    };
+  }
+
+  function cloneLayout(layout) {
+    return {
+      entities: (layout.entities || []).map((entity) => ({ ...entity })),
+    };
+  }
+
+  function isHardValidAt(entity, entities) {
+    const layout = { entities: [...entities, entity] };
+    const validation = validateLayout(layout);
+    const related = new Set([entity.id]);
+    const hasOut = validation.outOfBoundsViolations.some((item) => related.has(item.entityId));
+    const hasBlocked = validation.blockedViolations.some((item) => related.has(item.entityId));
+    const hasOverlap = validation.overlapViolations.some((item) => item.entityIds.includes(entity.id));
+    return !hasOut && !hasBlocked && !hasOverlap;
+  }
+
+  function firstFit(entity, entities, water, preferWater = true) {
+    let best = null;
+    let bestScore = -Infinity;
+    for (let y = 1; y <= ROWS; y += 1) {
+      for (let x = 1; x <= COLS; x += 1) {
+        const candidate = { ...entity, x, y };
+        if (!isHardValidAt(candidate, entities)) continue;
+        const cells = footprint(candidate);
+        const watered = cells.some((cell) => water.has(key(cell.x, cell.y)));
+        const neighbors = neighborScore(cells, entities);
+        const centerDistance = Math.abs(x - 9.5) + Math.abs(y - 5.5);
+        let score = neighbors * 7 - centerDistance;
+        if (preferWater && water.size > 0) score += watered ? 10000 : -500;
+        if (!preferWater) score += y * -0.01;
+        if (score > bestScore) {
+          bestScore = score;
+          best = candidate;
+        }
+      }
+    }
+    return best;
+  }
+
+  function neighborScore(cells, entities) {
+    const occupied = new Set();
+    for (const entity of entities) {
+      if (entity.type !== "plant") continue;
+      for (const cell of footprint(entity)) occupied.add(key(cell.x, cell.y));
+    }
+    let score = 0;
+    for (const cell of cells) {
+      if (occupied.has(key(cell.x + 1, cell.y))) score += 1;
+      if (occupied.has(key(cell.x - 1, cell.y))) score += 1;
+      if (occupied.has(key(cell.x, cell.y + 1))) score += 1;
+      if (occupied.has(key(cell.x, cell.y - 1))) score += 1;
+    }
+    return score;
+  }
+
+  function sprinklerCandidates(entity, placed, currentCoverage) {
+    const candidates = [];
+    const seen = new Set();
+    const add = (x, y) => {
+      const cellKey = key(x, y);
+      if (seen.has(cellKey)) return;
+      seen.add(cellKey);
+      const candidate = { ...entity, x, y };
+      if (!isHardValidAt(candidate, placed)) return;
+      const coverage = sprinklerCoverage(candidate).filter((cell) => !currentCoverage.has(key(cell.x, cell.y)));
+      const centerDistance = Math.abs(x - 9.5) + Math.abs(y - 5.5);
+      candidates.push({ candidate, score: coverage.length * 100 - centerDistance });
+    };
+    if (inBounds(entity.x, entity.y)) add(entity.x, entity.y);
+    for (let y = 1; y <= ROWS; y += 1) {
+      for (let x = 1; x <= COLS; x += 1) add(x, y);
+    }
+    return candidates.sort((a, b) => b.score - a.score);
+  }
+
+  function smartLayout(layout) {
+    const source = cloneLayout(layout);
+    const locked = source.entities.filter((entity) => entity.locked);
+    const movable = source.entities.filter((entity) => !entity.locked);
+    const placed = [];
+    const unplaced = [];
+
+    for (const entity of locked) {
+      if (isHardValidAt(entity, placed)) placed.push({ ...entity });
+      else unplaced.push({ ...entity, reason: "Locked item is outside the board, blocked, or overlapping." });
+    }
+
+    let water = coverageSet({ entities: placed });
+    const movableSprinklers = movable.filter((entity) => entity.type === "sprinkler");
+    const movablePlants = movable.filter((entity) => entity.type === "plant");
+
+    for (const sprinkler of movableSprinklers) {
+      const candidates = sprinklerCandidates(sprinkler, placed, water);
+      if (!candidates.length) {
+        unplaced.push({ ...sprinkler, reason: "No valid sprinkler tile available." });
+        continue;
+      }
+      placed.push(candidates[0].candidate);
+      water = coverageSet({ entities: placed });
+    }
+
+    movablePlants.sort((a, b) => {
+      const [aw, ah] = sizeFor(a);
+      const [bw, bh] = sizeFor(b);
+      const areaDelta = bw * bh - aw * ah;
+      if (areaDelta) return areaDelta;
+      return entityName(a).localeCompare(entityName(b));
+    });
+
+    for (const item of movablePlants) {
+      const candidate = firstFit(item, placed, water, true);
+      if (candidate) placed.push(candidate);
+      else unplaced.push({ ...item, reason: "No valid plant footprint available." });
+    }
+
+    return { layout: { entities: placed }, unplaced };
+  }
+
+  function summarizeHarvest(layout) {
+    const groups = new Map();
+    for (const entity of layout.entities || []) {
+      if (entity.type !== "plant") continue;
+      const item = plantById(entity.plantId);
+      if (!item) continue;
+      const groupKey = item.group;
+      if (!groups.has(groupKey)) {
+        groups.set(groupKey, {
+          label: groupKey,
+          days: item.firstHarvestDays,
+          count: 0,
+          tiles: 0,
+          manualYield: 0,
+          hasYield: false,
+        });
+      }
+      const group = groups.get(groupKey);
+      const [w, h] = item.size;
+      group.count += 1;
+      group.tiles += w * h;
+      const yieldValue = Number(entity.yieldOverride);
+      if (Number.isFinite(yieldValue) && yieldValue > 0) {
+        group.manualYield += yieldValue;
+        group.hasYield = true;
+      }
+    }
+    return Array.from(groups.values()).sort((a, b) => a.days - b.days);
+  }
+
+  function textGrid(layout) {
+    const validation = validateLayout(layout);
+    const lines = [];
+    lines.push(`      ${LETTERS.map((letter) => letter.padStart(3, " ")).join(" ")}`);
+    for (let y = 1; y <= ROWS; y += 1) {
+      const cells = [];
+      for (let x = 1; x <= COLS; x += 1) {
+        const cellKey = key(x, y);
+        let value = ".";
+        if (blockedKeySet.has(cellKey)) value = "B";
+        const owners = validation.occupancy.get(cellKey) || [];
+        if (owners.length) {
+          const entity = (layout.entities || []).find((item) => item.id === owners[0]);
+          if (owners.length > 1) value = "!";
+          else if (entity?.type === "sprinkler") value = entity.sprinklerId === "large" ? "5" : "3";
+          else if (entity?.type === "plant") value = plantById(entity.plantId)?.short.slice(0, 2) || "P";
+        }
+        cells.push(String(value).padStart(3, " "));
+      }
+      lines.push(String(y).padStart(2, " ") + " |" + cells.join(" "));
+    }
+    return lines.join("\n");
+  }
+
+  function createEntity(type, id, x = 1, y = 1) {
+    const stamp = Math.random().toString(36).slice(2, 8);
+    return type === "plant"
+      ? { id: `plant-${stamp}`, type, plantId: id, x, y, locked: false }
+      : { id: `sprinkler-${stamp}`, type, sprinklerId: id, x, y, locked: false };
+  }
+
+  return {
+    COLS,
+    ROWS,
+    LETTERS,
+    plants,
+    sprinklers,
+    key,
+    fromKey,
+    inBounds,
+    blockedCells,
+    plantById,
+    sprinklerById,
+    sizeFor,
+    entityName,
+    footprint,
+    sprinklerCoverage,
+    coverageSet,
+    validateLayout,
+    isHardValidAt,
+    firstFit,
+    smartLayout,
+    summarizeHarvest,
+    textGrid,
+    createEntity,
+    cloneLayout,
+  };
+})();
+</script>
+
+  <script>
+    globalThis.GreenhouseCore = Function(`${document.getElementById("greenhouse-core").textContent}; return GreenhouseCore;`)();
+
+    const {
+      COLS, ROWS, LETTERS, plants, sprinklers, key, blockedCells, plantById, sprinklerById,
+      sizeFor, entityName, footprint, coverageSet, validateLayout, isHardValidAt, firstFit,
+      smartLayout, summarizeHarvest, textGrid, createEntity, cloneLayout,
+    } = globalThis.GreenhouseCore;
+
+    const board = document.getElementById("board");
+    const boardFrame = document.getElementById("boardFrame");
+    const columnLabels = document.getElementById("columnLabels");
+    const rowLabels = document.getElementById("rowLabels");
+    const paletteEl = document.getElementById("palette");
+    const paletteSearch = document.getElementById("paletteSearch");
+    const activeToolLabel = document.getElementById("activeToolLabel");
+    const statsEl = document.getElementById("stats");
+    const detailsEl = document.getElementById("details");
+    const issuesEl = document.getElementById("issues");
+    const issuesSection = document.getElementById("issuesSection");
+    const harvestEl = document.getElementById("harvestSummary");
+    const unplacedSection = document.getElementById("unplacedSection");
+    const unplacedEl = document.getElementById("unplaced");
+    const textGridEl = document.getElementById("textGrid");
+    const jsonBox = document.getElementById("jsonBox");
+    const importFileInput = document.getElementById("importFileInput");
+    const toastEl = document.getElementById("toast");
+    const selectionSummary = document.getElementById("selectionSummary");
+    const validityPill = document.getElementById("validityPill");
+    const entityCount = document.getElementById("entityCount");
+    const presetSelect = document.getElementById("presetSelect");
+    const saveModal = document.getElementById("saveModal");
+    const saveNameInput = document.getElementById("saveNameInput");
+    const saveLayoutBtn = document.getElementById("saveLayoutBtn");
+    const confirmSaveBtn = document.getElementById("confirmSaveBtn");
+    const cancelSaveBtn = document.getElementById("cancelSaveBtn");
+
+    const SAVED_LAYOUTS_KEY = "chef-rpg-greenhouse-layouts";
+    const blockedSet = new Set(blockedCells().map((cell) => key(cell.x, cell.y)));
+    let state = {
+      layout: { entities: [] },
+      selectedId: null,
+      tool: { type: "plant", id: "tomato" },
+      showCoverage: true,
+      showLabels: true,
+      showEmojis: true,
+      showWarnings: true,
+      unplaced: [],
+      preview: null,
+      jsonPasteOpen: false,
+    };
+    let history = [];
+    let future = [];
+    let dragging = null;
+    let paletteDragging = null;
+    let suppressPaletteClick = false;
+    let toastTimer = null;
+    let currentLayoutKey = "";
+    const layoutDrafts = new Map();
+
+    const presets = buildPresets();
+
+function buildPresets() {
+  return [
+    { id: "compression-watering", name: "Compression Watering", layout: compressionWateringPreset() },
+    { id: "efficient-max", name: "Efficient Maximum", layout: efficientMaximizedPreset() },
+    { id: "maximized", name: "Maximized Greenhouse", layout: maximizedPreset() },
+    { id: "pientia", name: "Pientia", layout: pientiaPreset() },
+    { id: "opal-lane", name: "Opal_Lane", layout: opalLanePreset() },
+  ];
+}
+
+    function entity(type, id, x, y, locked = false) {
+      const item = createEntity(type, id, x, y);
+      item.locked = locked;
+      return item;
+    }
+
+function compressionWateringPreset() {
+      const entities = [];
+      const add = (type, id, x, y) => entities.push(entity(type, id, x, y));
+      const treeCycle = ["lemon", "orange", "cocoa", "coconut", "cinnamon"];
+      let treeIndex = 0;
+
+      const sprinklerCells = new Set();
+  [
+    [3, 3], [7, 3], [12, 3], [16, 3],
+    [3, 8], [7, 8], [12, 8], [16, 8],
+  ].forEach(([x, y]) => {
+    add("sprinkler", "large", x, y);
+    sprinklerCells.add(key(x, y));
+  });
+
+      const cropCells = [];
+      for (let y = 7; y <= 9; y += 1) {
+        for (let x = 1; x <= 18; x += 1) cropCells.push([x, y]);
+      }
+      for (const y of [10, 11]) {
+        for (let x = 1; x <= 6; x += 1) cropCells.push([x, y]);
+      }
+
+      const cropClusterRows = [
+        ["tomato", "onion", "ginger", "watermelon", "potato", "vanilla"],
+        ["bell-pepper", "eggplant", "daikon-radish", "pineapple", "pumpkin", "squash"],
+        ["wheat", "barley", "cotton", "tomato", "onion", "watermelon"],
+      ];
+      const cropForCell = (x, y) => {
+        if (y >= 10) return x <= 3 ? "wheat" : "barley";
+        return cropClusterRows[y - 7][Math.min(5, Math.floor((x - 1) / 3))];
+      };
+
+      cropCells
+        .filter(([x, y]) => !sprinklerCells.has(key(x, y)))
+        .slice(0, 55)
+        .forEach(([x, y]) => add("plant", cropForCell(x, y), x, y));
+
+      const cropCellSet = new Set(cropCells.map(([x, y]) => key(x, y)));
+  const water = coverageSet({ entities });
+  const isWatered = (candidate) => footprint(candidate).some((cell) => water.has(key(cell.x, cell.y)));
+  const staysOutOfCropBlock = (candidate) => footprint(candidate).every((cell) => !cropCellSet.has(key(cell.x, cell.y)));
+  const placeGrapevine = (x, y) => {
+    const candidate = entity("plant", "grapevine", x, y);
+    if (!staysOutOfCropBlock(candidate) || !isWatered(candidate) || !isHardValidAt(candidate, entities)) return false;
+    entities.push(candidate);
+    return true;
+  };
+  placeGrapevine(4, 3);
+
+  const treeSlots = [
+    [1, 1], [4, 1], [7, 1], [10, 1], [13, 1], [16, 1],
+        [1, 3], [4, 3], [7, 3], [10, 3], [13, 3], [16, 3],
+        [1, 5], [4, 5], [7, 5], [10, 5], [13, 5], [16, 5],
+        [13, 10], [16, 10],
+      ];
+
+      for (const [x, y] of treeSlots) {
+        const candidate = entity("plant", treeCycle[treeIndex % treeCycle.length], x, y);
+        if (!staysOutOfCropBlock(candidate) || !isWatered(candidate) || !isHardValidAt(candidate, entities)) continue;
+    entities.push(candidate);
+    treeIndex += 1;
+  }
+
+  for (let y = 1; y <= 6; y += 1) {
+    for (let x = 1; x <= 17; x += 1) placeGrapevine(x, y);
+  }
+  for (const y of [10, 11]) {
+    for (let x = 13; x <= 17; x += 1) placeGrapevine(x, y);
+  }
+
+  return { entities };
+}
+
+function maximizedPreset() {
+  const entities = [];
+  const add = (type, id, x, y) => entities.push(entity(type, id, x, y));
+  const treeCycle = ["lemon", "orange", "cocoa", "coconut", "cinnamon"];
+  const cropCycle = [
+    "tomato", "onion", "ginger", "watermelon", "potato",
+    "vanilla", "bell-pepper", "eggplant", "daikon-radish", "pineapple",
+    "pumpkin", "squash", "wheat", "barley", "cotton",
+  ];
+  let treeIndex = 0;
+
+  [
+    [3, 3], [8, 3], [13, 3], [18, 3],
+    [3, 8], [8, 8], [13, 8], [18, 8],
+    [4, 11], [15, 11],
+  ].forEach(([x, y]) => add("sprinkler", "large", x, y));
+  [[1, 11], [18, 11]].forEach(([x, y]) => add("sprinkler", "small", x, y));
+
+  const water = coverageSet({ entities });
+  const isWatered = (candidate) => footprint(candidate).some((cell) => water.has(key(cell.x, cell.y)));
+  const placePlant = (id, x, y) => {
+    const candidate = entity("plant", id, x, y);
+    if (!isWatered(candidate) || !isHardValidAt(candidate, entities)) return false;
+    entities.push(candidate);
+    return true;
+  };
+
+  for (const y of [1, 3, 5, 7, 10]) {
+    for (const x of [1, 4, 7, 10, 13, 16]) {
+      if (placePlant(treeCycle[treeIndex % treeCycle.length], x, y)) treeIndex += 1;
+    }
+  }
+
+  for (let y = 1; y <= ROWS - 1; y += 1) {
+    for (let x = 1; x <= COLS - 1; x += 1) {
+      placePlant("grapevine", x, y);
+    }
+  }
+
+  let cropIndex = 0;
+  for (let y = 1; y <= ROWS; y += 1) {
+    for (let x = 1; x <= COLS; x += 1) {
+      const candidate = entity("plant", cropCycle[cropIndex % cropCycle.length], x, y);
+      if (!isHardValidAt(candidate, entities)) continue;
+      entities.push(candidate);
+      cropIndex += 1;
+    }
+  }
+
+  return { entities };
+}
+
+function efficientMaximizedPreset() {
+  const entities = [];
+  const add = (type, id, x, y) => entities.push(entity(type, id, x, y));
+  const treeCycle = ["lemon", "orange", "cocoa", "coconut", "cinnamon"];
+  const cropCycle = [
+    "tomato", "onion", "ginger", "watermelon", "potato",
+    "vanilla", "bell-pepper", "eggplant", "daikon-radish", "pineapple",
+    "pumpkin", "squash", "wheat", "barley", "cotton",
+  ];
+  let treeIndex = 0;
+
+  [
+    [3, 3], [7, 3], [12, 3], [16, 3],
+    [3, 8], [7, 8], [12, 8], [16, 8],
+  ].forEach(([x, y]) => add("sprinkler", "large", x, y));
+
+  const water = coverageSet({ entities });
+  const isWatered = (candidate) => footprint(candidate).some((cell) => water.has(key(cell.x, cell.y)));
+  const placePlant = (id, x, y) => {
+    const candidate = entity("plant", id, x, y);
+    if (!isWatered(candidate) || !isHardValidAt(candidate, entities)) return false;
+    entities.push(candidate);
+    return true;
+  };
+
+  for (const y of [1, 3, 5, 7, 10]) {
+    for (const x of [1, 4, 7, 10, 13, 16]) {
+      if (placePlant(treeCycle[treeIndex % treeCycle.length], x, y)) treeIndex += 1;
+    }
+  }
+
+  for (let y = 1; y <= ROWS - 1; y += 1) {
+    for (let x = 1; x <= COLS - 1; x += 1) {
+      placePlant("grapevine", x, y);
+    }
+  }
+
+  let cropIndex = 0;
+  for (let y = 1; y <= ROWS; y += 1) {
+    for (let x = 1; x <= COLS; x += 1) {
+      const candidate = entity("plant", cropCycle[cropIndex % cropCycle.length], x, y);
+      if (!isHardValidAt(candidate, entities) || !isWatered(candidate)) continue;
+      entities.push(candidate);
+      cropIndex += 1;
+    }
+  }
+
+  return { entities };
+}
+
+function pientiaPreset() {
+  return smartPreset({
+        sprinklers: { large: 6 },
+        plants: {
+          lemon: 3, orange: 3, cinnamon: 3, cocoa: 3, coconut: 3,
+          grapevine: 15,
+          tomato: 6, onion: 6, potato: 6, ginger: 6, vanilla: 6,
+        },
+      });
+    }
+
+    function opalLanePreset() {
+      const entities = [];
+      const add = (type, id, x, y) => entities.push(entity(type, id, x, y));
+
+      [
+        ["lemon", 1, 1], ["orange", 4, 1], ["cinnamon", 7, 1], ["cocoa", 10, 1], ["orange", 13, 1], ["lemon", 16, 1],
+        ["lemon", 1, 3], ["cinnamon", 7, 3], ["cocoa", 10, 3], ["lemon", 16, 3],
+        ["lemon", 1, 5], ["cinnamon", 7, 5], ["cocoa", 10, 5], ["lemon", 16, 5],
+      ].forEach(([id, x, y]) => add("plant", id, x, y));
+
+      [
+        [1, 7], [3, 7], [15, 7], [17, 7],
+        [1, 10], [3, 10], [5, 10], [13, 10], [15, 10], [17, 10],
+      ].forEach(([x, y]) => add("plant", "grapevine", x, y));
+
+      [[4, 5], [14, 5]].forEach(([x, y]) => add("plant", "coffea", x, y));
+
+      [
+        ["onion", 4, 3], ["onion", 5, 3], ["onion", 6, 3], ["onion", 13, 3], ["onion", 14, 3], ["onion", 15, 3],
+        ["onion", 4, 4], ["onion", 15, 4],
+        ["potato", 6, 4], ["potato", 13, 4], ["potato", 6, 5], ["potato", 13, 5], ["potato", 6, 6], ["potato", 13, 6],
+        ["ginger", 7, 7], ["ginger", 8, 7], ["ginger", 9, 7], ["ginger", 10, 7], ["ginger", 11, 7], ["ginger", 12, 7],
+        ["ginger", 7, 8], ["ginger", 9, 8], ["ginger", 10, 8], ["ginger", 12, 8],
+        ["tomato", 1, 9], ["tomato", 3, 9], ["tomato", 4, 9], ["tomato", 15, 9], ["tomato", 16, 9], ["tomato", 18, 9],
+        ["vanilla", 6, 9], ["vanilla", 7, 9], ["vanilla", 8, 9], ["vanilla", 9, 9], ["vanilla", 10, 9], ["vanilla", 11, 9], ["vanilla", 12, 9], ["vanilla", 13, 9],
+      ].forEach(([id, x, y]) => add("plant", id, x, y));
+
+      [[5, 4], [14, 4]].forEach(([x, y]) => add("sprinkler", "large", x, y));
+      [[2, 9], [5, 9], [8, 8], [11, 8], [14, 9], [17, 9]].forEach(([x, y]) => add("sprinkler", "small", x, y));
+
+      return { entities };
+    }
+
+    function smartPreset(config) {
+      const entities = [];
+      Object.entries(config.sprinklers || {}).forEach(([id, count]) => {
+        for (let index = 0; index < count; index += 1) entities.push(entity("sprinkler", id, 1, 1));
+      });
+      Object.entries(config.plants || {}).forEach(([id, count]) => {
+        for (let index = 0; index < count; index += 1) entities.push(entity("plant", id, 1, 1));
+      });
+      return smartLayout({ entities }).layout;
+    }
+
+    function init() {
+      renderChrome();
+      currentLayoutKey = "preset:compression-watering";
+      state.layout = cloneLayout(presets.find((preset) => preset.id === "compression-watering").layout);
+      hydrateLayouts("compression-watering");
+      renderPalette();
+      render();
+      bindEvents();
+    }
+
+    function renderChrome() {
+      columnLabels.innerHTML = "<span></span>" + LETTERS.map((letter) => `<span>${letter}</span>`).join("");
+      rowLabels.innerHTML = Array.from({ length: ROWS }, (_, index) => `<span class="row-label">${index + 1}</span>`).join("");
+    }
+
+    function hydrateLayouts(preferred = "") {
+      const saved = readSavedLayouts();
+      const presetOptions = presets.map((preset) => `<option value="preset:${escapeHtml(preset.id)}">${escapeHtml(preset.name)}</option>`).join("");
+      const savedOptions = saved.map((item) => `<option value="saved:${escapeHtml(item.id)}">Saved: ${escapeHtml(item.name)}</option>`).join("");
+      presetSelect.innerHTML = `
+    <optgroup label="Presets">${presetOptions}</optgroup>
+    ${savedOptions ? `<optgroup label="Saved">${savedOptions}</optgroup>` : ""}
+  `;
+      const savedPreferred = saved.find((item) => item.name === preferred || item.id === preferred);
+      if (savedPreferred) presetSelect.value = `saved:${savedPreferred.id}`;
+      else presetSelect.value = `preset:${preferred || "compression-watering"}`;
+    }
+
+    function renderPalette() {
+      const query = paletteSearch.value.trim().toLowerCase();
+      const groups = [
+        ["Sprinklers", sprinklers.map((item) => ({ ...item, type: "sprinkler" }))],
+        ["1x1 Crops", plants.filter((item) => item.kind === "crop").map((item) => ({ ...item, type: "plant" }))],
+        ["2x2 Plants", plants.filter((item) => item.kind === "bush").map((item) => ({ ...item, type: "plant" }))],
+        ["3x2 Trees", plants.filter((item) => item.kind === "tree").map((item) => ({ ...item, type: "plant" }))],
+      ];
+
+      paletteEl.innerHTML = groups.map(([label, items]) => {
+        const filtered = items.filter((item) => item.name.toLowerCase().includes(query));
+        if (!filtered.length) return "";
+        return `
+      <section class="palette-group">
+        <div class="palette-heading"><span>${label}</span><span>${filtered.length}</span></div>
+        <div class="palette-list">
+          ${filtered.map((item) => paletteButton(item)).join("")}
+        </div>
+      </section>`;
+      }).join("");
+    }
+
+    function paletteButton(item) {
+      const active = state.tool?.type === item.type && state.tool?.id === item.id;
+      const size = item.type === "plant" ? item.size : [1, 1];
+      const label = item.type === "sprinkler" ? item.short : `${size[0]}x${size[1]}`;
+      const aria = `${item.name} ${label}`;
+      return `
+    <button class="palette-item${active ? " active" : ""}" draggable="false" data-tool-type="${item.type}" data-tool-id="${item.id}" title="${escapeHtml(aria)}" aria-label="${escapeHtml(aria)}">
+      <span class="palette-emoji" aria-hidden="true">${item.emoji}</span>
+      <span class="item-name">${escapeHtml(item.name)}</span>
+      <span class="footprint">${label}</span>
+    </button>`;
+    }
+
+    function bindEvents() {
+      paletteEl.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-tool-type]");
+        if (!button) return;
+        if (suppressPaletteClick) {
+          suppressPaletteClick = false;
+          return;
+        }
+        const nextTool = { type: button.dataset.toolType, id: button.dataset.toolId };
+        state.tool = state.tool?.type === nextTool.type && state.tool?.id === nextTool.id ? null : nextTool;
+        state.selectedId = null;
+        render();
+      });
+
+      paletteEl.addEventListener("dragstart", (event) => {
+        event.preventDefault();
+      });
+
+      paletteEl.addEventListener("pointerdown", startPaletteDrag);
+
+      paletteSearch.addEventListener("input", renderPalette);
+
+      board.addEventListener("click", (event) => {
+        if (event.target.closest(".entity")) return;
+        const cell = cellFromEvent(event);
+        if (cell) placeTool(cell.x, cell.y);
+      });
+
+      board.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        const cell = cellFromEvent(event);
+        if (!cell) return;
+        const data = getDragTool(event) || state.tool;
+        state.preview = previewFor(data, cell.x, cell.y);
+        renderBoard();
+      });
+
+      board.addEventListener("dragleave", () => {
+        state.preview = null;
+        renderBoard();
+      });
+
+      board.addEventListener("drop", (event) => {
+        event.preventDefault();
+        const data = getDragTool(event) || state.tool;
+        const cell = cellFromEvent(event);
+        state.preview = null;
+        if (cell) placeTool(cell.x, cell.y, data);
+      });
+
+      board.addEventListener("pointerdown", startEntityDrag);
+      window.addEventListener("pointermove", moveEntityDrag);
+      window.addEventListener("pointermove", movePaletteDrag);
+      window.addEventListener("pointerup", endEntityDrag);
+      window.addEventListener("pointerup", endPaletteDrag);
+
+      document.getElementById("smartBtn").addEventListener("click", runSmartLayout);
+      document.getElementById("undoBtn").addEventListener("click", undo);
+      document.getElementById("redoBtn").addEventListener("click", redo);
+      document.getElementById("duplicateBtn").addEventListener("click", duplicateSelected);
+      document.getElementById("deleteBtn").addEventListener("click", deleteSelected);
+      document.getElementById("clearBtn").addEventListener("click", clearLayout);
+      document.getElementById("lockBtn").addEventListener("click", toggleLockSelected);
+      document.getElementById("coverageToggle").addEventListener("click", () => toggle("showCoverage"));
+      document.getElementById("labelsToggle").addEventListener("click", () => toggle("showLabels"));
+      document.getElementById("emojiToggle").addEventListener("click", () => toggle("showEmojis"));
+      document.getElementById("warningsToggle").addEventListener("click", () => toggle("showWarnings"));
+      document.getElementById("exportBtn").addEventListener("click", exportJson);
+      document.getElementById("importBtn").addEventListener("click", () => importFileInput.click());
+      document.getElementById("applyJsonBtn").addEventListener("click", handleApplyJsonClick);
+      importFileInput.addEventListener("change", importJsonFile);
+      document.getElementById("copyGridBtn").addEventListener("click", () => copyText(textGridEl.textContent, "Grid copied"));
+      document.getElementById("copyJsonBtn").addEventListener("click", () => copyText(JSON.stringify(state.layout, null, 2), "JSON copied"));
+      presetSelect.addEventListener("change", () => loadSelectedLayout());
+      saveLayoutBtn.addEventListener("click", openSaveModal);
+      confirmSaveBtn.addEventListener("click", saveCurrentLayout);
+      cancelSaveBtn.addEventListener("click", closeSaveModal);
+      saveModal.addEventListener("click", (event) => {
+        if (event.target === saveModal) closeSaveModal();
+      });
+      saveNameInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") saveCurrentLayout();
+        if (event.key === "Escape") closeSaveModal();
+      });
+    }
+
+    function getDragTool(event) {
+      try {
+        const raw = event.dataTransfer.getData("application/json");
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function toolFromButton(button) {
+      return { type: button.dataset.toolType, id: button.dataset.toolId };
+    }
+
+    function itemForTool(tool) {
+      if (!tool) return null;
+      return tool.type === "plant" ? plantById(tool.id) : sprinklerById(tool.id);
+    }
+
+    function startPaletteDrag(event) {
+      if (event.button !== 0) return;
+      const button = event.target.closest("[data-tool-type]");
+      if (!button) return;
+      const tool = toolFromButton(button);
+      const item = itemForTool(tool);
+      paletteDragging = {
+        tool,
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        pointerId: event.pointerId,
+        started: false,
+        ghost: null,
+      };
+      button.setPointerCapture?.(event.pointerId);
+    }
+
+    function movePaletteDrag(event) {
+      if (!paletteDragging) return;
+      const dx = event.clientX - paletteDragging.startClientX;
+      const dy = event.clientY - paletteDragging.startClientY;
+      const distance = Math.hypot(dx, dy);
+      if (!paletteDragging.started && distance < 7) return;
+      if (!paletteDragging.started) {
+        paletteDragging.started = true;
+        suppressPaletteClick = true;
+        paletteDragging.ghost = document.createElement("div");
+        paletteDragging.ghost.className = "drag-ghost";
+        paletteDragging.ghost.textContent = itemForTool(paletteDragging.tool)?.emoji || "";
+        document.body.appendChild(paletteDragging.ghost);
+      }
+      event.preventDefault();
+      paletteDragging.clientX = event.clientX;
+      paletteDragging.clientY = event.clientY;
+      paletteDragging.ghost.style.left = `${event.clientX}px`;
+      paletteDragging.ghost.style.top = `${event.clientY}px`;
+      const cell = cellFromPoint(event.clientX, event.clientY);
+      state.preview = cell ? previewFor(paletteDragging.tool, cell.x, cell.y) : null;
+      renderBoard();
+    }
+
+    function endPaletteDrag() {
+      if (!paletteDragging) return;
+      const drag = paletteDragging;
+      paletteDragging = null;
+      drag.ghost?.remove();
+      if (drag.started) {
+        window.setTimeout(() => {
+          suppressPaletteClick = false;
+        }, 0);
+        const cell = cellFromPoint(drag.clientX, drag.clientY);
+        const preview = cell ? previewFor(drag.tool, cell.x, cell.y) : null;
+        state.preview = null;
+        if (cell && preview?.valid) {
+          state.tool = drag.tool;
+          placeTool(cell.x, cell.y, drag.tool);
+        } else {
+          render();
+          showToast("Drop on an open greenhouse tile.");
+        }
+      }
+    }
+
+    function placeTool(x, y, tool = state.tool) {
+      if (!tool) return;
+      const entity = createEntity(tool.type, tool.id, x, y);
+      if (!isHardValidAt(entity, state.layout.entities)) {
+        showToast("That item cannot overlap another item, the seed box, or the board edge.");
+        state.preview = previewFor(tool, x, y);
+        renderBoard();
+        return;
+      }
+      commit();
+      state.layout.entities.push(entity);
+      state.selectedId = entity.id;
+      state.preview = null;
+      render();
+    }
+
+    function previewFor(tool, x, y) {
+      if (!tool) return null;
+      const entity = createEntity(tool.type, tool.id, x, y);
+      return { entity, valid: isHardValidAt(entity, state.layout.entities) };
+    }
+
+    function startEntityDrag(event) {
+      const el = event.target.closest(".entity");
+      if (!el) return;
+      const entity = state.layout.entities.find((item) => item.id === el.dataset.entityId);
+      if (!entity) return;
+      const wasSelected = state.selectedId === entity.id;
+      state.selectedId = entity.id;
+      dragging = {
+        id: entity.id,
+        startX: entity.x,
+        startY: entity.y,
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        pointerId: event.pointerId,
+        wasSelected,
+        moved: false,
+      };
+      el.setPointerCapture?.(event.pointerId);
+      render();
+    }
+
+    function moveEntityDrag(event) {
+      if (!dragging) return;
+      if (!dragging.moved && Math.hypot(event.clientX - dragging.startClientX, event.clientY - dragging.startClientY) < 5) return;
+      const cell = cellFromEvent(event);
+      if (!cell) return;
+      const entity = state.layout.entities.find((item) => item.id === dragging.id);
+      if (!entity) return;
+      dragging.moved = true;
+      const candidate = { ...entity, x: cell.x, y: cell.y };
+      const others = state.layout.entities.filter((item) => item.id !== entity.id);
+      state.preview = { entity: candidate, valid: isHardValidAt(candidate, others), movingId: entity.id };
+      renderBoard();
+    }
+
+    function endEntityDrag() {
+      if (!dragging) return;
+      const current = state.preview;
+      const entity = state.layout.entities.find((item) => item.id === dragging.id);
+      if (!dragging.moved && dragging.wasSelected && entity) {
+        commit();
+        state.layout.entities = state.layout.entities.filter((item) => item.id !== dragging.id);
+        state.selectedId = null;
+        showToast(`${entityName(entity)} removed.`);
+      } else if (current?.entity && current.valid && entity) {
+        commit();
+        entity.x = current.entity.x;
+        entity.y = current.entity.y;
+      } else if (current && !current.valid) {
+        showToast("Move blocked by overlap, seed box, or board edge.");
+      }
+      state.preview = null;
+      dragging = null;
+      render();
+    }
+
+    function cellFromEvent(event) {
+      return cellFromPoint(event.clientX, event.clientY);
+    }
+
+    function cellFromPoint(clientX, clientY) {
+      const rect = board.getBoundingClientRect();
+      const style = getComputedStyle(document.documentElement);
+      const cell = parseFloat(style.getPropertyValue("--cell"));
+      const gap = parseFloat(style.getPropertyValue("--gap"));
+      const x = Math.floor((clientX - rect.left) / (cell + gap)) + 1;
+      const y = Math.floor((clientY - rect.top) / (cell + gap)) + 1;
+      if (x < 1 || x > COLS || y < 1 || y > ROWS) return null;
+      return { x, y };
+    }
+
+    function runSmartLayout() {
+      commit();
+      const result = smartLayout(state.layout);
+      state.layout = result.layout;
+      state.unplaced = result.unplaced;
+      state.selectedId = null;
+      showToast(result.unplaced.length ? `Smart Layout finished with ${result.unplaced.length} unplaced item(s).` : "Smart Layout placed the full current mix.");
+      render();
+    }
+
+    function duplicateSelected() {
+      const selected = selectedEntity();
+      if (!selected) return showToast("Select an item to duplicate.");
+      const duplicate = { ...selected, id: createEntity(selected.type, selected.type === "plant" ? selected.plantId : selected.sprinklerId).id, locked: false };
+      const others = state.layout.entities;
+      const fit = firstFit(duplicate, others, coverageSet(state.layout), selected.type === "plant");
+      if (!fit) return showToast("No valid space for a duplicate.");
+      commit();
+      state.layout.entities.push(fit);
+      state.selectedId = fit.id;
+      render();
+    }
+
+    function deleteSelected() {
+      if (!state.selectedId) return showToast("Select an item to delete.");
+      commit();
+      state.layout.entities = state.layout.entities.filter((entity) => entity.id !== state.selectedId);
+      state.selectedId = null;
+      render();
+    }
+
+    function toggleLockSelected() {
+      const selected = selectedEntity();
+      if (!selected) return showToast("Select an item to lock.");
+      commit();
+      selected.locked = !selected.locked;
+      render();
+    }
+
+    function clearLayout() {
+      commit();
+      state.layout = { entities: [] };
+      state.selectedId = null;
+      state.unplaced = [];
+      render();
+    }
+
+    function toggle(name) {
+      state[name] = !state[name];
+      render();
+    }
+
+    function undo() {
+      if (!history.length) return;
+      future.push(snapshot());
+      const previous = history.pop();
+      restore(previous);
+    }
+
+    function redo() {
+      if (!future.length) return;
+      history.push(snapshot());
+      restore(future.pop());
+    }
+
+    function commit() {
+      history.push(snapshot());
+      if (history.length > 80) history.shift();
+      future = [];
+    }
+
+    function snapshot() {
+      return {
+        layout: cloneLayout(state.layout),
+        selectedId: state.selectedId,
+        unplaced: state.unplaced.map((item) => ({ ...item })),
+      };
+    }
+
+    function restore(snap) {
+      state.layout = cloneLayout(snap.layout);
+      state.selectedId = snap.selectedId;
+      state.unplaced = snap.unplaced.map((item) => ({ ...item }));
+      state.preview = null;
+      render();
+    }
+
+    function exportJson() {
+      const json = JSON.stringify(state.layout, null, 2);
+      jsonBox.value = json;
+      const selected = selectedLayoutOption();
+      const name = selected?.name || "greenhouse-layout";
+      const filename = `${slugifyFileName(name)}.json`;
+      const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${filename}.`);
+    }
+
+    function handleApplyJsonClick() {
+      if (!state.jsonPasteOpen) {
+        state.jsonPasteOpen = true;
+        renderJsonPasteControls();
+        jsonBox.focus();
+        showToast("Paste layout JSON, then click Confirm Apply.");
+        return;
+      }
+      importPastedJson();
+    }
+
+    function importPastedJson() {
+      try {
+        applyImportedLayout(JSON.parse(jsonBox.value));
+        state.jsonPasteOpen = false;
+        renderJsonPasteControls();
+        showToast("Pasted JSON applied.");
+      } catch (error) {
+        showToast(`Import failed: ${error.message}`);
+      }
+    }
+
+    function importJsonFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        try {
+          const text = String(reader.result || "");
+          jsonBox.value = text;
+          state.jsonPasteOpen = false;
+          applyImportedLayout(JSON.parse(text));
+          showToast(`Imported ${file.name}.`);
+        } catch (error) {
+          showToast(`Import failed: ${error.message}`);
+        } finally {
+          importFileInput.value = "";
+        }
+      });
+      reader.addEventListener("error", () => {
+        showToast(`Import failed: ${reader.error?.message || "Could not read file."}`);
+        importFileInput.value = "";
+      });
+      reader.readAsText(file);
+    }
+
+    function applyImportedLayout(layout) {
+      if (!Array.isArray(layout.entities)) throw new Error("Missing entities array.");
+      commit();
+      state.layout = {
+        entities: layout.entities.map((entity) => ({
+          ...entity,
+          x: Number(entity.x),
+          y: Number(entity.y),
+          locked: Boolean(entity.locked),
+        })),
+      };
+      state.selectedId = null;
+      state.unplaced = [];
+      render();
+    }
+
+    function renderJsonPasteControls() {
+      jsonBox.hidden = !state.jsonPasteOpen;
+      document.getElementById("applyJsonBtn").textContent = state.jsonPasteOpen ? "✅ Confirm Apply" : "✅ Apply JSON";
+    }
+
+    function readSavedLayouts() {
+      try {
+        const raw = localStorage.getItem(SAVED_LAYOUTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter((item) => item && item.id && item.name && item.layout) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeSavedLayouts(layouts) {
+      localStorage.setItem(SAVED_LAYOUTS_KEY, JSON.stringify(layouts));
+    }
+
+    function normalizeSavedName(value) {
+      return value.trim().replace(/\s+/g, " ");
+    }
+
+    function openSaveModal() {
+      const selected = selectedLayoutOption();
+      saveNameInput.value = selected?.kind === "saved" ? selected.name : "";
+      saveModal.hidden = false;
+      saveModal.classList.add("open");
+      requestAnimationFrame(() => saveNameInput.focus());
+    }
+
+    function closeSaveModal() {
+      saveModal.classList.remove("open");
+      saveModal.hidden = true;
+    }
+
+    function saveCurrentLayout() {
+      const name = normalizeSavedName(saveNameInput.value);
+      if (!name) return showToast("Name the layout before saving.");
+      const layouts = readSavedLayouts();
+      const now = new Date().toISOString();
+      const existing = layouts.find((item) => item.name.toLowerCase() === name.toLowerCase());
+      let savedRecord = existing;
+      if (existing) {
+        existing.name = name;
+        existing.layout = cloneLayout(state.layout);
+        existing.savedAt = now;
+      } else {
+        savedRecord = {
+          id: `layout-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+          name,
+          layout: cloneLayout(state.layout),
+          savedAt: now,
+        };
+        layouts.push(savedRecord);
+      }
+      layouts.sort((a, b) => a.name.localeCompare(b.name));
+      writeSavedLayouts(layouts);
+      closeSaveModal();
+      hydrateLayouts(name);
+      currentLayoutKey = `saved:${savedRecord.id}`;
+      layoutDrafts.set(currentLayoutKey, { layout: cloneLayout(state.layout), unplaced: state.unplaced.map((item) => ({ ...item })) });
+      showToast(existing ? `Updated "${name}".` : `Saved "${name}".`);
+    }
+
+    function saveCurrentDraft() {
+      if (!currentLayoutKey) return;
+      layoutDrafts.set(currentLayoutKey, {
+        layout: cloneLayout(state.layout),
+        unplaced: state.unplaced.map((item) => ({ ...item })),
+      });
+    }
+
+    function selectedLayoutOption() {
+      const [kind, ...rest] = presetSelect.value.split(":");
+      const id = rest.join(":");
+      if (kind === "saved") return { kind, id, ...readSavedLayouts().find((item) => item.id === id) };
+      return { kind: "preset", id, ...presets.find((item) => item.id === id) };
+    }
+
+    function loadSelectedLayout({ rememberCurrent = true } = {}) {
+      const selected = selectedLayoutOption();
+      if (!selected?.layout) return showToast("Choose a layout to load.");
+      const nextKey = `${selected.kind}:${selected.id}`;
+      if (rememberCurrent && nextKey === currentLayoutKey) return;
+      if (rememberCurrent) saveCurrentDraft();
+      const draft = layoutDrafts.get(nextKey);
+      commit();
+      state.layout = cloneLayout(draft?.layout || selected.layout);
+      state.selectedId = null;
+      state.unplaced = draft?.unplaced?.map((item) => ({ ...item })) || [];
+      currentLayoutKey = nextKey;
+      render();
+      const validation = validateLayout(state.layout);
+      const label = selected.kind === "saved" ? `Saved layout "${selected.name}"` : selected.name;
+      if (validation.stats.invalidCount > 0) showToast(`${label} loaded with validation issues visible in the Issues panel.`);
+      else showToast(`${label} loaded.`);
+    }
+
+    function selectedEntity() {
+      return state.layout.entities.find((entity) => entity.id === state.selectedId);
+    }
+
+    function render() {
+      renderToolLabel();
+      renderSelectionSummary();
+      renderPalette();
+      renderBoard();
+      renderStats();
+      renderDetails();
+      renderIssues();
+      renderHarvest();
+      renderUnplaced();
+      renderJsonPasteControls();
+      renderButtons();
+      textGridEl.textContent = textGrid(state.layout);
+      entityCount.textContent = `${state.layout.entities.length} item${state.layout.entities.length === 1 ? "" : "s"}`;
+    }
+
+    function renderToolLabel() {
+      const toolItem = itemForTool(state.tool);
+      activeToolLabel.textContent = toolItem?.emoji || "–";
+      activeToolLabel.title = toolItem?.name || "No palette item selected";
+    }
+
+    function renderSelectionSummary() {
+      const selected = selectedEntity();
+      if (selected) {
+        const item = selected.type === "plant" ? plantById(selected.plantId) : sprinklerById(selected.sprinklerId);
+        selectionSummary.innerHTML = `<span>Selected: ${item.emoji} ${escapeHtml(item.name)}</span>`;
+        selectionSummary.title = `${item.name} at ${LETTERS[selected.x - 1]}${selected.y}`;
+        return;
+      }
+      const toolItem = itemForTool(state.tool);
+      if (toolItem) {
+        selectionSummary.innerHTML = `<span>Selected: ${toolItem.emoji} ${escapeHtml(toolItem.name)}</span>`;
+        selectionSummary.title = toolItem.name;
+        return;
+      }
+      selectionSummary.innerHTML = "<span>Selected: none</span>";
+      selectionSummary.title = "No item selected";
+    }
+
+    function renderBoard() {
+      const validation = validateLayout(state.layout);
+      const coverage = validation.coverage;
+      const invalidEntityIds = new Set();
+      validation.overlapViolations.forEach((item) => item.entityIds.forEach((id) => invalidEntityIds.add(id)));
+      validation.blockedViolations.forEach((item) => invalidEntityIds.add(item.entityId));
+      validation.outOfBoundsViolations.forEach((item) => invalidEntityIds.add(item.entityId));
+      const unwatered = new Set(validation.unwateredPlants);
+
+      boardFrame.classList.toggle("hide-grid-labels", !state.showLabels);
+
+      const parts = [];
+      for (let y = 1; y <= ROWS; y += 1) {
+        for (let x = 1; x <= COLS; x += 1) {
+          const blocked = blockedSet.has(key(x, y));
+          parts.push(`<button class="cell${blocked ? " blocked" : ""}" style="${gridStyle(x, y, 1, 1)}" data-x="${x}" data-y="${y}" aria-label="${LETTERS[x - 1]}${y}${blocked ? " blocked" : ""}"></button>`);
+        }
+      }
+      if (state.showCoverage) {
+        coverage.forEach((cellKey) => {
+          const { x, y } = GreenhouseCore.fromKey(cellKey);
+          parts.push(`<div class="coverage-cell" style="${gridStyle(x, y, 1, 1)}"></div>`);
+        });
+      }
+      for (const entity of state.layout.entities) {
+        parts.push(entityHtml(entity, invalidEntityIds, unwatered));
+      }
+      if (state.preview) parts.push(previewHtml(state.preview));
+      board.innerHTML = parts.join("");
+
+      updateValidityPill(validation);
+    }
+
+    function gridStyle(x, y, w, h) {
+      return `grid-column:${x} / span ${w}; grid-row:${y} / span ${h};`;
+    }
+
+    function entityHtml(entity, invalidEntityIds, unwatered) {
+      const [w, h] = sizeFor(entity);
+      const item = entity.type === "plant" ? plantById(entity.plantId) : sprinklerById(entity.sprinklerId);
+      const classes = ["entity"];
+      if (!state.showEmojis) classes.push("name-mode");
+      if (entity.id === state.selectedId) classes.push("selected");
+      if (invalidEntityIds.has(entity.id)) classes.push("invalid");
+      if (state.showWarnings && unwatered.has(entity.id)) classes.push("unwatered");
+      if (entity.locked) classes.push("locked");
+      const title = state.showEmojis ? item.emoji : item.name;
+      const labelStyle = state.showEmojis ? "" : ` style="font-size:${nameFontSize(item.name, w, h)}px;"`;
+      const aria = `${item.name} at ${LETTERS[entity.x - 1]}${entity.y}`;
+      return `
+    <div class="${classes.join(" ")}" data-entity-id="${entity.id}" title="${escapeHtml(aria)}" aria-label="${escapeHtml(aria)}" style="${gridStyle(entity.x, entity.y, w, h)} background:${item.color}; color:${textColor(item.color)};">
+      <span class="entity-label">
+        <span class="entity-title"${labelStyle}>${escapeHtml(title)}</span>
+      </span>
+    </div>`;
+    }
+
+    function nameFontSize(name, w, h) {
+      const words = name.split(/\s+/).filter(Boolean);
+      const longest = Math.max(...words.map((word) => word.length), name.length);
+      const lines = Math.max(1, Math.ceil(name.length / Math.max(5, w * 6)));
+      const widthLimited = (w * 36) / Math.max(4, longest * 0.62);
+      const heightLimited = (h * 34) / (lines * 1.08);
+      return Math.max(7, Math.min(15, Math.floor(Math.min(widthLimited, heightLimited))));
+    }
+
+    function textColor(hex) {
+      const value = hex.replace("#", "");
+      const r = parseInt(value.slice(0, 2), 16);
+      const g = parseInt(value.slice(2, 4), 16);
+      const b = parseInt(value.slice(4, 6), 16);
+      const luminance = (0.299 * r) + (0.587 * g) + (0.114 * b);
+      return luminance < 105 ? "#f7fbff" : "#081018";
+    }
+
+    function previewHtml(preview) {
+      const [w, h] = sizeFor(preview.entity);
+      const classes = ["drop-preview"];
+      if (!preview.valid) classes.push("invalid");
+      return `<div class="${classes.join(" ")}" style="${gridStyle(preview.entity.x, preview.entity.y, w, h)}"></div>`;
+    }
+
+    function renderStats() {
+      const validation = validateLayout(state.layout);
+      const statItems = [
+        ["🌱 Plant tiles", validation.stats.plantTiles],
+        ["📦 Occupied", `${validation.stats.occupiedTiles}/${validation.stats.usableCells}`],
+        ["⬜ Empty usable", validation.stats.emptyUsableTiles],
+        ["💧 Watered plants", `${validation.stats.wateredPlantCount}/${validation.stats.plantCount}`],
+        ["💦 Sprinklers", validation.stats.sprinklerCount],
+        ["📡 Coverage", `${validation.stats.coveragePct}%`],
+      ];
+      statsEl.innerHTML = statItems.map(([label, value]) => `
+    <div class="stat"><strong>${value}</strong><span>${label}</span></div>
+  `).join("");
+    }
+
+    function renderDetails() {
+      const selected = selectedEntity();
+      if (!selected) {
+        detailsEl.innerHTML = `<p class="empty-note">No item selected.</p>`;
+        return;
+      }
+      const item = selected.type === "plant" ? plantById(selected.plantId) : sprinklerById(selected.sprinklerId);
+      const [w, h] = sizeFor(selected);
+      if (selected.type === "sprinkler") {
+        detailsEl.innerHTML = `
+      <div class="detail-row"><b>Name</b><span>${escapeHtml(item.name)}</span></div>
+      <div class="detail-row"><b>Footprint</b><span>1x1 occupied tile</span></div>
+      <div class="detail-row"><b>Coverage</b><span>${item.size}x${item.size}</span></div>
+      <div class="detail-row"><b>Position</b><span>${LETTERS[selected.x - 1]}${selected.y}</span></div>
+      <div class="detail-row"><b>Lock</b><span>${selected.locked ? "Locked for Smart Layout" : "Movable"}</span></div>`;
+        return;
+      }
+      detailsEl.innerHTML = `
+    <div class="detail-row"><b>Name</b><span>${escapeHtml(item.name)}</span></div>
+    <div class="detail-row"><b>Footprint</b><span>${w}x${h}</span></div>
+    <div class="detail-row"><b>First yield</b><span>${item.firstHarvestDays} days</span></div>
+    <div class="detail-row"><b>Regrow</b><span>${escapeHtml(item.regrow)}</span></div>
+    <div class="detail-row"><b>Seed price</b><span>${escapeHtml(item.seedPrice)}</span></div>
+    <div class="detail-row"><b>Position</b><span>${LETTERS[selected.x - 1]}${selected.y}</span></div>
+    <div class="yield-row">
+      <span class="empty-note">Manual yield per harvest</span>
+      <input id="yieldInput" type="number" min="0" step="1" value="${selected.yieldOverride || ""}" placeholder="?" />
+    </div>`;
+      document.getElementById("yieldInput").addEventListener("input", (event) => {
+        selected.yieldOverride = event.target.value;
+        renderHarvest();
+      });
+    }
+
+    function renderIssues() {
+      const validation = validateLayout(state.layout);
+      const issues = [];
+      validation.overlapViolations.forEach((item) => issues.push({ level: "bad", text: `Overlap at ${item.cell}: ${item.entityIds.map(nameForId).join(", ")}` }));
+      validation.blockedViolations.forEach((item) => issues.push({ level: "bad", text: `${nameForId(item.entityId)} occupies blocked seed-box tile ${LETTERS[item.x - 1]}${item.y}.` }));
+      validation.outOfBoundsViolations.forEach((item) => issues.push({ level: "bad", text: `${nameForId(item.entityId)} extends outside the greenhouse.` }));
+      validation.unwateredPlants.forEach((id) => issues.push({ level: "warn", text: `${nameForId(id)} is not watered by any sprinkler.` }));
+      if (!issues.length) {
+        issuesSection.hidden = true;
+        issuesEl.innerHTML = "";
+        return;
+      }
+      issuesSection.hidden = false;
+      issuesEl.innerHTML = issues.map((item) => `<div class="issue ${item.level}">${escapeHtml(item.text)}</div>`).join("");
+    }
+
+    function renderHarvest() {
+      const groups = summarizeHarvest(state.layout);
+      if (!groups.length) {
+        harvestEl.innerHTML = `<p class="empty-note">Add plants to see harvest timing.</p>`;
+        return;
+      }
+      harvestEl.innerHTML = groups.map((group) => `
+    <div class="harvest-row">
+      <b>${escapeHtml(group.label)}</b><br>
+      ${group.count} plant${group.count === 1 ? "" : "s"}, ${group.tiles} tile${group.tiles === 1 ? "" : "s"}${group.hasYield ? `, ${group.manualYield} manual yield` : ""}
+    </div>`).join("");
+    }
+
+    function renderUnplaced() {
+      if (!state.unplaced.length) {
+        unplacedSection.hidden = true;
+        unplacedEl.innerHTML = "";
+        return;
+      }
+      unplacedSection.hidden = false;
+      unplacedEl.innerHTML = state.unplaced.map((item) => `
+    <div class="unplaced-item"><b>${escapeHtml(entityName(item))}</b><br>${escapeHtml(item.reason || "Could not place item.")}</div>
+  `).join("");
+    }
+
+    function renderButtons() {
+      document.getElementById("undoBtn").disabled = history.length === 0;
+      document.getElementById("redoBtn").disabled = future.length === 0;
+      document.getElementById("deleteBtn").disabled = !state.selectedId;
+      document.getElementById("duplicateBtn").disabled = !state.selectedId;
+      document.getElementById("lockBtn").disabled = !state.selectedId;
+      const selected = selectedEntity();
+      document.getElementById("lockBtn").textContent = selected?.locked ? "Unlock" : "Lock";
+      document.getElementById("coverageToggle").classList.toggle("primary", state.showCoverage);
+      document.getElementById("labelsToggle").classList.toggle("primary", state.showLabels);
+      document.getElementById("emojiToggle").classList.toggle("primary", state.showEmojis);
+      document.getElementById("emojiToggle").innerHTML = state.showEmojis ? "😀 Emoji" : "Aa Names";
+      document.getElementById("warningsToggle").classList.toggle("primary", state.showWarnings);
+    }
+
+    function updateValidityPill(validation) {
+      const hardErrors = validation.overlapViolations.length + validation.blockedViolations.length + validation.outOfBoundsViolations.length;
+      if (hardErrors > 0) {
+        validityPill.className = "status-pill bad";
+        validityPill.textContent = `${hardErrors} hard issue${hardErrors === 1 ? "" : "s"}`;
+      } else if (validation.unwateredPlants.length > 0) {
+        validityPill.className = "status-pill warn";
+        validityPill.textContent = `${validation.unwateredPlants.length} unwatered`;
+      } else {
+        validityPill.className = "status-pill ok";
+        validityPill.textContent = "Valid";
+      }
+    }
+
+    function nameForId(id) {
+      const entity = state.layout.entities.find((item) => item.id === id);
+      return entity ? entityName(entity) : id;
+    }
+
+    function copyText(text, message) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(message)).catch(() => fallbackCopy(text, message));
+      } else {
+        fallbackCopy(text, message);
+      }
+    }
+
+    function fallbackCopy(text, message) {
+      const copyBox = document.createElement("textarea");
+      copyBox.value = text;
+      copyBox.setAttribute("readonly", "");
+      copyBox.style.position = "fixed";
+      copyBox.style.left = "-9999px";
+      document.body.append(copyBox);
+      copyBox.select();
+      document.execCommand?.("copy");
+      copyBox.remove();
+      showToast(message);
+    }
+
+    function slugifyFileName(value) {
+      const slug = String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return slug || "greenhouse-layout";
+    }
+
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
